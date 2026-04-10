@@ -43,3 +43,4 @@ test/*.js
 # Proto
 *.proto
 package-lock.json
+.env
