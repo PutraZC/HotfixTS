@@ -1,7 +1,7 @@
 import { loadConfig, loadVersions, saveVersions } from '../config/index';
 import { fetchBeta } from '../services/dispatch';
-import { buildBetaUrl } from '../utils/url';
-import { isValidBeta } from '../utils/validator';
+import { buildUrl } from '../utils/url';
+import { isValidDispatch } from '../utils/validator';
 import { BetaData } from '../types';
 import { extract } from './raw';
 
@@ -15,10 +15,10 @@ export async function check(): Promise<boolean> {
 
   if (config.OSBetaUrl) {
     try {
-      const url = buildBetaUrl(config.OSBetaUrl, `OSBETAWin${BetaVersion}`, BetaDispatchSeed, 3);
+      const url = buildUrl(config.OSBetaUrl, `OSBETAWin${BetaVersion}`, BetaDispatchSeed, 3);
       const gs = await fetchBeta(url);
 
-      if (isValidBeta(gs)) {
+      if (isValidDispatch(gs, true)) {
         const key = `OSBETAWin${BetaVersion}`;
         const data: BetaData = {
           asset_bundle_url: gs.asset_bundle_url,
@@ -50,10 +50,10 @@ export async function check(): Promise<boolean> {
 
   if (config.CNBetaUrl) {
     try {
-      const url = buildBetaUrl(config.CNBetaUrl, `CNBETAWin${BetaVersion}`, BetaDispatchSeed, 1);
+      const url = buildUrl(config.CNBetaUrl, `CNBETAWin${BetaVersion}`, BetaDispatchSeed, 1);
       const gs = await fetchBeta(url);
 
-      if (isValidBeta(gs)) {
+      if (isValidDispatch(gs, true)) {
         const key = `CNBETAWin${BetaVersion}`;
         const data: BetaData = {
           asset_bundle_url: gs.asset_bundle_url,
@@ -85,10 +85,10 @@ export async function check(): Promise<boolean> {
 
   if (config.CNAndroid && config.CNBetaUrl) {
     try {
-      const url = buildBetaUrl(config.CNBetaUrl, `CNBETAAndroid${BetaVersion}`, BetaDispatchSeed, 1);
+      const url = buildUrl(config.CNBetaUrl, `CNBETAAndroid${BetaVersion}`, BetaDispatchSeed, 1);
       const gs = await fetchBeta(url);
 
-      if (isValidBeta(gs)) {
+      if (isValidDispatch(gs, true)) {
         const key = `CNBETAAndroid${BetaVersion}`;
         const data: BetaData = {
           asset_bundle_url: gs.asset_bundle_url,

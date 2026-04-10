@@ -1,49 +1,43 @@
 import axios from 'axios';
-import { GateserverProto, BetaGateserverProto } from '../types';
 import { PROTO_RELOAD_INTERVAL } from '../config/index';
 
-import { Gateserver as ProdGateserver } from '../../proto/dispatch';
-import { Gateserver as BetaGateserver } from '../../proto/gateserver';
-
 let lastProtoReload = 0;
-let currentProdGateserver = ProdGateserver;
-let currentBetaGateserver = BetaGateserver;
+let ProdGateserver: any;
+let BetaGateserver: any;
 
 export async function reloadProtoIfNeeded(): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
   
   if (now - lastProtoReload >= PROTO_RELOAD_INTERVAL) {
-    const prodModule = await import('../../proto/dispatch');
-    const betaModule = await import('../../proto/gateserver');
-    currentProdGateserver = prodModule.Gateserver;
-    currentBetaGateserver = betaModule.Gateserver;
+    const prodModule = await import('../../proto/dispatch.js');
+    const betaModule = await import('../../proto/gateserver.js');
+    ProdGateserver = prodModule.Gateserver;
+    BetaGateserver = betaModule.Gateserver;
     lastProtoReload = now;
     console.log('[PROTO] Protos reloaded');
   }
 }
 
-export async function fetchDispatch(url: string): Promise<GateserverProto> {
-  const response = await axios.get(url, {
-    timeout: 10000,
-    responseType: 'arraybuffer'
-  });
-
+export async function fetchDispatch(url: string): Promise<any> {
+  const response = await axios.get(url, { timeout: 10000, responseType: 'arraybuffer' });
   const decoded = Buffer.from(response.data);
-  const gs = new currentProdGateserver();
-  gs.parse(decoded);
   
-  return gs;
+  if (!ProdGateserver) {
+    const module = await import('../../proto/dispatch.js');
+    ProdGateserver = module.Gateserver;
+  }
+  
+  return ProdGateserver.decode(decoded);
 }
 
-export async function fetchBeta(url: string): Promise<BetaGateserverProto> {
-  const response = await axios.get(url, {
-    timeout: 10000,
-    responseType: 'arraybuffer'
-  });
-
+export async function fetchBeta(url: string): Promise<any> {
+  const response = await axios.get(url, { timeout: 10000, responseType: 'arraybuffer' });
   const decoded = Buffer.from(response.data);
-  const gs = new currentBetaGateserver();
-  gs.parse(decoded);
   
-  return gs;
+  if (!BetaGateserver) {
+    const module = await import('../../proto/gateserver.js');
+    BetaGateserver = module.Gateserver;
+  }
+  
+  return BetaGateserver.decode(decoded);
 }

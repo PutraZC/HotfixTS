@@ -6,11 +6,10 @@ import { check as checkBeta } from './events/beta';
 
 async function main() {
   console.log('[START] Hotfix watcher started');
+  await reloadProtoIfNeeded();
 
   while (true) {
     try {
-      await reloadProtoIfNeeded();
-      
       const config = loadConfig();
       const { checkInterval, git, version, BetaVersion, RawBeta = false } = config;
 
@@ -24,7 +23,9 @@ async function main() {
 
       if (anyChange) {
         if (git) {
-          gitPush(BetaVersion || version, RawBeta);
+          const ver = BetaVersion || version;
+          const includeRaw = RawBeta || false;
+          gitPush(ver, includeRaw);
         } else {
           console.log('[INFO] Files updated (git disabled)');
         }

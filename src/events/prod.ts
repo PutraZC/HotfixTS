@@ -17,7 +17,7 @@ export async function check(): Promise<boolean> {
       const url = buildGatewayUrl(config.OSUrl, Region.OS, version, dispatchSeed);
       const gs = await fetchDispatch(url);
 
-      if (isValidDispatch(gs)) {
+      if (isValidDispatch(gs, false)) {
         const key = `${Region.OS}${version}`;
         const data: HotfixData = {
           AssetBundleUrl: stripDomain(gs.asset_bundle_url),
@@ -49,7 +49,7 @@ export async function check(): Promise<boolean> {
       const url = buildGatewayUrl(config.CNUrl, Region.CN, version, dispatchSeed);
       const gs = await fetchDispatch(url);
 
-      if (isValidDispatch(gs)) {
+      if (isValidDispatch(gs, false)) {
         const key = `${Region.CN}${version}`;
         const data: HotfixData = {
           AssetBundleUrl: stripDomain(gs.asset_bundle_url),

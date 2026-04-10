@@ -1,7 +1,6 @@
 import { loadRaw, saveRaw } from '../config/index';
-import { BetaGateserverProto } from '../types';
 
-export async function extract(gs: BetaGateserverProto): Promise<boolean> {
+export async function extract(gs: any): Promise<boolean> {
   try {
     const entries = Object.entries(gs)
       .filter(([_, value]) => typeof value !== 'function')
