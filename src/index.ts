@@ -67,7 +67,11 @@ async function main() {
       const cnChanged = await checkRegion(Region.CN, config.CNUrl, version, seed);
 
       if (osChanged || cnChanged) {
-        gitPush(version);
+        if (config.git) {
+          gitPush(version);
+        } else {
+          console.log('[INFO] Hotfix updated (git disabled)');
+        }
       } else {
         console.log('[INFO] No changes detected');
       }

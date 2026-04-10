@@ -1,5 +1,6 @@
 export interface Config {
   checkInterval: number;
+  git: boolean;
   version: string;
   dispatchSeed: string;
   OSUrl?: string;
