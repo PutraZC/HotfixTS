@@ -1,57 +1,8 @@
-import { loadConfig, loadHotfix, saveHotfix } from './config/index';
-import { reloadProtoIfNeeded, fetchDispatch } from './services/dispatch';
+import { loadConfig } from './config/index';
+import { reloadProtoIfNeeded } from './services/dispatch';
 import { push as gitPush } from './services/git';
-import { buildGatewayUrl, stripDomain } from './utils/url';
-import { isValidDispatch } from './utils/validator';
-import { Region, HotfixData } from './types/index';
-
-async function updateHotfix(key: string, data: HotfixData): Promise<boolean> {
-  const hotfix = loadHotfix();
-  const oldData = hotfix.HotfixData[key];
-  
-  if (JSON.stringify(oldData) === JSON.stringify(data)) {
-    console.log(`[SKIP] ${key} unchanged`);
-    return false;
-  }
-
-  hotfix.HotfixData[key] = data;
-  saveHotfix(hotfix);
-  console.log(`[UPDATE] ${key}`);
-  return true;
-}
-
-async function checkRegion(
-  region: Region,
-  host: string | undefined,
-  version: string,
-  seed: string
-): Promise<boolean> {
-  if (!host) return false;
-
-  try {
-    const url = buildGatewayUrl(host, region, version, seed);
-    const gs = await fetchDispatch(url);
-
-    if (!isValidDispatch(gs)) {
-      console.log(`[SKIP] ${region} invalid`);
-      return false;
-    }
-
-    const key = `${region}${version}`;
-    const data: HotfixData = {
-      AssetBundleUrl: stripDomain(gs.asset_bundle_url),
-      ExAssetBundleUrl: stripDomain(gs.ex_asset_bundle_url),
-      ExResourceUrl: stripDomain(gs.ex_resource_url),
-      LuaUrl: stripDomain(gs.lua_url),
-      IfixUrl: stripDomain(gs.ifix_url),
-    };
-
-    return await updateHotfix(key, data);
-  } catch (error) {
-    console.error(`[ERROR] ${region}:`, error instanceof Error ? error.message : error);
-    return false;
-  }
-}
+import { check as checkProd } from './events/prod';
+import { check as checkBeta } from './events/beta';
 
 async function main() {
   console.log('[START] Hotfix watcher started');
@@ -61,16 +12,21 @@ async function main() {
       await reloadProtoIfNeeded();
       
       const config = loadConfig();
-      const { version, dispatchSeed: seed, checkInterval } = config;
+      const { checkInterval, git, version, BetaVersion, RawBeta = false } = config;
 
-      const osChanged = await checkRegion(Region.OS, config.OSUrl, version, seed);
-      const cnChanged = await checkRegion(Region.CN, config.CNUrl, version, seed);
+      let anyChange = false;
 
-      if (osChanged || cnChanged) {
-        if (config.git) {
-          gitPush(version);
+      const prodChanged = await checkProd();
+      anyChange = anyChange || prodChanged;
+
+      const betaChanged = await checkBeta();
+      anyChange = anyChange || betaChanged;
+
+      if (anyChange) {
+        if (git) {
+          gitPush(BetaVersion || version, RawBeta);
         } else {
-          console.log('[INFO] Hotfix updated (git disabled)');
+          console.log('[INFO] Files updated (git disabled)');
         }
       } else {
         console.log('[INFO] No changes detected');
@@ -80,7 +36,7 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, checkInterval * 1000));
 
     } catch (error) {
-      console.error('[ERROR]', error instanceof Error ? error.message : error);
+      console.error('[ERROR] Main loop:', error instanceof Error ? error.message : error);
       await new Promise(resolve => setTimeout(resolve, 30000));
     }
   }

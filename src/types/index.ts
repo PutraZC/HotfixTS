@@ -21,6 +21,17 @@ export interface HotfixData {
   IfixUrl: string;
 }
 
+export interface BetaData {
+  asset_bundle_url: string;
+  ex_resource_url: string;
+  lua_url: string;
+  ifix_url: string;
+  lua_version: string;
+  ifix_version: string;
+  ex_asset_bundle_url: string;
+  pre_download: string;
+}
+
 export interface HotfixFile {
   Region: string;
   HotfixData: Record<string, HotfixData>;
@@ -33,6 +44,14 @@ export interface GateserverProto {
   lua_url: string;
   ifix_url: string;
   parse(data: Uint8Array): void;
+  [key: string]: any;
+}
+
+export interface BetaGateserverProto extends GateserverProto {
+  base_asset_bundle_version_update_url: string;
+  mdk_res_version: string;
+  ifix_version: string;
+  pre_download: string;
 }
 
 export enum Region {

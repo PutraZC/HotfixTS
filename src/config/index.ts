@@ -1,9 +1,11 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
-import { Config, HotfixFile } from '../types/index';
+import { Config, HotfixFile } from '../types';
 
 const CONFIG_FILE = resolve(process.cwd(), 'config.json');
 const HOTFIX_FILE = resolve(process.cwd(), 'hotfix.json');
+const VERSIONS_FILE = resolve(process.cwd(), 'versions.json');
+const RAW_FILE = resolve(process.cwd(), 'raw.json');
 
 export const PROTO_RELOAD_INTERVAL = 86400;
 
@@ -22,4 +24,31 @@ export function loadHotfix(): HotfixFile {
 
 export function saveHotfix(data: HotfixFile): void {
   writeFileSync(HOTFIX_FILE, JSON.stringify(data, null, 2), 'utf-8');
+}
+
+export function loadVersions(): Record<string, any> {
+  if (existsSync(VERSIONS_FILE)) {
+    const content = readFileSync(VERSIONS_FILE, 'utf-8');
+    return JSON.parse(content);
+  }
+  return {};
+}
+
+export function saveVersions(data: Record<string, any>): void {
+  writeFileSync(VERSIONS_FILE, JSON.stringify(data, null, 2), 'utf-8');
+}
+
+export function loadRaw(): Record<string, any> | null {
+  if (!existsSync(RAW_FILE)) return null;
+  const content = readFileSync(RAW_FILE, 'utf-8').trim();
+  if (!content) return null;
+  try {
+    return JSON.parse(content);
+  } catch {
+    return null;
+  }
+}
+
+export function saveRaw(data: Record<string, any>): void {
+  writeFileSync(RAW_FILE, JSON.stringify(data, null, 2), 'utf-8');
 }
