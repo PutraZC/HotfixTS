@@ -56,7 +56,7 @@ async function processProdRegion(
 
   if (generateRaw) {
     logger.advance(`${region} PROD generating raw data...`);
-    const rawChanged = await extract(gs, `prod_${region.toLowerCase()}_${version}`);
+    const rawChanged = await extract(gs, version, 'prod');
     logger.advance(`${region} PROD raw generation result: ${rawChanged}`);
     changed = changed || rawChanged;
   }

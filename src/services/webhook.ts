@@ -44,7 +44,7 @@ export async function sendNotify(title: string, description: string, color: numb
     color,
     timestamp: new Date().toISOString(),
     footer: {
-      text: 'Hotfix Watcher'
+      text: 'git.ozmoon.xyz/ozmoon/HotfixTS'
     }
   };
   

@@ -27,7 +27,7 @@ function getLogFile(): string {
   if (!fs.existsSync(logDir)) {
     fs.mkdirSync(logDir, { recursive: true });
   }
-  return path.join(logDir, `watcher-${new Date().toISOString().split('T')[0]}.log`);
+  return path.join(logDir, `log-${new Date().toISOString().split('T')[0]}.log`);
 }
 
 async function writeLog(level: string, ...args: any[]) {

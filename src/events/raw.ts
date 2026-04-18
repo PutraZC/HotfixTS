@@ -1,8 +1,7 @@
-// src/events/raw.ts
 import { loadRaw, saveRaw } from '../config/index';
 import logger from '../utils/logger';
 
-export async function extract(gs: any, version: string): Promise<boolean> {
+export async function extract(gs: any, version: string, type: string = 'prod'): Promise<boolean> {
   logger.advance(`Raw extraction started for version: ${version}`);
   
   try {
@@ -18,11 +17,12 @@ export async function extract(gs: any, version: string): Promise<boolean> {
       rawData[key] = value;
     }
 
-    const oldRaw = loadRaw(version);
+    const fileName = `${version}-raw`;
+    const oldRaw = loadRaw(fileName);
     
     if (!oldRaw) {
-      saveRaw(version, rawData);
-      logger.info(`Create ${version}_raw.json`);
+      saveRaw(fileName, rawData);
+      logger.info(`Create ${fileName}.json`);
       logger.advance(`Raw file created with ${Object.keys(rawData).length} fields`);
       return true;
     }
@@ -37,16 +37,16 @@ export async function extract(gs: any, version: string): Promise<boolean> {
       const changedFields = newKeys.filter(k => JSON.stringify(oldRaw[k]) !== JSON.stringify(rawData[k]));
       logger.advance(`Changed fields:`, changedFields);
       
-      saveRaw(version, rawData);
-      logger.info(`Update ${version}_raw.json`);
+      saveRaw(fileName, rawData);
+      logger.info(`Update ${fileName}.json`);
       return true;
     }
 
-    logger.info(`Skip ${version}_raw.json unchanged`);
+    logger.info(`Skip ${fileName}.json unchanged`);
     logger.advance(`No changes detected in raw data`);
     return false;
   } catch (error) {
-    logger.error('RAW ERROR:', error instanceof Error ? error.message : error);
+    logger.error('Raw extraction error:', error instanceof Error ? error.message : error);
     logger.advance(`Raw extraction full error:`, error);
     return false;
   }

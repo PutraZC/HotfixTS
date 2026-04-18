@@ -1,4 +1,3 @@
-// src/events/beta.ts
 import { loadConfig, loadVersions, saveVersions } from '../config/index';
 import { fetchBeta } from '../services/dispatch';
 import { buildUrl } from '../utils/url';
@@ -14,7 +13,7 @@ async function processBetaRegion(
   seed: string,
   platformType: number,
   generateRaw: boolean,
-  rawVersionSuffix: string
+  version: string
 ): Promise<boolean> {
   const startTime = Date.now();
   const url = buildUrl(host, versionParam, seed, platformType);
@@ -57,7 +56,7 @@ async function processBetaRegion(
 
   if (generateRaw) {
     logger.advance(`${versionParam} generating raw data...`);
-    const rawChanged = await extract(gs, rawVersionSuffix);
+    const rawChanged = await extract(gs, version, 'beta');
     logger.advance(`${versionParam} raw generation result: ${rawChanged}`);
     changed = changed || rawChanged;
   }
@@ -113,7 +112,7 @@ export async function check(): Promise<boolean> {
         dispatchSeed,
         3,
         GenerateRaw,
-        `beta_os_win_${version}`
+        version
       );
       if (changed) changes.push(`OS Beta Win ${version}`);
       anyChange = anyChange || changed;
@@ -131,7 +130,7 @@ export async function check(): Promise<boolean> {
         dispatchSeed,
         1,
         GenerateRaw,
-        `beta_cn_win_${version}`
+        version
       );
       if (changed) changes.push(`CN Beta Win ${version}`);
       anyChange = anyChange || changed;
@@ -147,7 +146,7 @@ export async function check(): Promise<boolean> {
         dispatchSeed,
         1,
         GenerateRaw,
-        `beta_cn_android_${version}`
+        version
       );
       if (changed) changes.push(`CN Beta Android ${version}`);
       anyChange = anyChange || changed;
