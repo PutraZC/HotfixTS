@@ -8,12 +8,12 @@
         "ProdProto": "proto/dispatch.ts",
         "BetaProto": "proto/Gateserver.ts",
         "LogPath": "logs",
-        "OutputPath": "C:\\Users\\Administrator\\Documents\\HSR-Data"
+        "OutputPath": ""
     },
     "Webhook": {
         "enable": false,
         "SendLogs": false,
-        "Name": "Hotfix",
+        "Name": "",
         "notify": {
             "discord": ""
         },
@@ -35,7 +35,7 @@
         "dispatchSeed": "0bafac61ac",
         "OSUrl": "beta-release01-asia.starrails.com",
         "CNUrl": "beta-release01-cn.bhsr.com",
-        "GenerateRaw": true
+        "GenerateRaw": false
     },
     "Git": {
         "enable": false
@@ -44,6 +44,6 @@
         "AdvanceDetailLog": false,
         "DebugLog": false,
         "ShowTimeInLog": false,
-        "SaveLogFile": false
+        "SaveLogFile": true
     }
 }
