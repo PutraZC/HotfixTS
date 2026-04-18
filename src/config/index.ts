@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { Config, HotfixFile } from '../types';
+import { createDefaultConfig } from './config';
 
 const CONFIG_FILE = resolve(process.cwd(), 'config.json');
 const HOTFIX_FILE = resolve(process.cwd(), 'hotfix.json');
@@ -8,6 +9,7 @@ const VERSIONS_FILE = resolve(process.cwd(), 'versions.json');
 const RAW_FILE = resolve(process.cwd(), 'raw.json');
 
 export function loadConfig(): Config {
+  createDefaultConfig();
   const content = readFileSync(CONFIG_FILE, 'utf-8');
   return JSON.parse(content);
 }
