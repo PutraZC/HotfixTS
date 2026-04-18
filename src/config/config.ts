@@ -49,5 +49,5 @@ export function createDefaultConfig(): void {
   };
   
   writeFileSync(CONFIG_FILE, JSON.stringify(defaultConfig, null, 2), 'utf-8');
-  console.log('[CONFIG] Created default config.json');
+  console.log('Created default config.json');
 }

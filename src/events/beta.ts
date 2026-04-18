@@ -29,7 +29,7 @@ async function processBetaRegion(
   logger.advance(`${versionParam} validation result: ${isValid}`);
   
   if (!isValid) {
-    logger.warn(`[SKIP] ${versionParam} invalid dispatch`);
+    logger.warn(`${versionParam} invalid dispatch`);
     logger.advance(`${versionParam} invalid reason: URLs present? ${!!gs.assetBundleUrl}, No version mismatch? ${!String(gs.assetBundleUrl || '').toLowerCase().includes('client version not match')}`);
     return false;
   }
@@ -47,10 +47,10 @@ async function processBetaRegion(
   if (JSON.stringify(oldData) !== JSON.stringify(data)) {
     versions[versionParam] = data;
     saveVersions(versions);
-    logger.info(`[UPDATE] ${versionParam}`);
+    logger.info(`Update ${versionParam}`);
     changed = true;
   } else {
-    logger.info(`[SKIP] ${versionParam} unchanged`);
+    logger.info(`Skip ${versionParam} unchanged`);
   }
 
   if (generateRaw) {

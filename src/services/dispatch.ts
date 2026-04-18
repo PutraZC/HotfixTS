@@ -29,7 +29,7 @@ export async function reloadProtoIfNeeded(): Promise<void> {
     }
     
     lastProtoReload = now;
-    logger.info('[PROTO] Protos reloaded');
+    logger.info('Protos reloaded');
   }
 }
 

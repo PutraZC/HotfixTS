@@ -28,7 +28,7 @@ async function processProdRegion(
   logger.advance(`${region} PROD validation result: ${isValid}`);
   
   if (!isValid) {
-    logger.warn(`[SKIP] ${region} invalid dispatch`);
+    logger.warn(`Skip ${region} invalid dispatch`);
     logger.advance(`${region} PROD invalid reason: URLs present? ${!!gs.assetBundleUrl}, No version mismatch? ${!String(gs.assetBundleUrl || '').toLowerCase().includes('client version not match')}`);
     return false;
   }
@@ -47,10 +47,10 @@ async function processProdRegion(
   if (JSON.stringify(oldData) !== JSON.stringify(data)) {
     hotfix.HotfixData[key] = data;
     saveHotfix(hotfix);
-    logger.info(`[UPDATE] ${key}`);
+    logger.info(`Update ${key}`);
     changed = true;
   } else {
-    logger.info(`[SKIP] ${key} unchanged`);
+    logger.info(`Skip ${key} unchanged`);
   }
 
   if (generateRaw) {

@@ -22,7 +22,7 @@ export async function extract(gs: any, version: string): Promise<boolean> {
     
     if (!oldRaw) {
       saveRaw(version, rawData);
-      logger.info(`[CREATE] ${version}_raw.json`);
+      logger.info(`Create ${version}_raw.json`);
       logger.advance(`Raw file created with ${Object.keys(rawData).length} fields`);
       return true;
     }
@@ -38,15 +38,15 @@ export async function extract(gs: any, version: string): Promise<boolean> {
       logger.advance(`Changed fields:`, changedFields);
       
       saveRaw(version, rawData);
-      logger.info(`[UPDATE] ${version}_raw.json`);
+      logger.info(`Update ${version}_raw.json`);
       return true;
     }
 
-    logger.info(`[SKIP] ${version}_raw.json unchanged`);
+    logger.info(`Skip ${version}_raw.json unchanged`);
     logger.advance(`No changes detected in raw data`);
     return false;
   } catch (error) {
-    logger.error('[RAW ERROR]', error instanceof Error ? error.message : error);
+    logger.error('RAW ERROR:', error instanceof Error ? error.message : error);
     logger.advance(`Raw extraction full error:`, error);
     return false;
   }

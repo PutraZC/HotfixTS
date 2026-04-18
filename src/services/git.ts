@@ -22,7 +22,7 @@ export function push(version: string, includeRaw: boolean = false): void {
       execSync(`git remote set-url origin ${url.toString()}`);
       logger.advance(`Git remote updated: ${maskedUrl}`);
     } catch (error) {
-      logger.error('[GIT] Failed to set credentials:', error);
+      logger.error('Git Failed to set credentials:', error);
       logger.advance(`Git credential error details:`, error);
     }
   } else {
@@ -36,7 +36,7 @@ export function push(version: string, includeRaw: boolean = false): void {
     execSync(`git add ${files.join(' ')}`, { stdio: 'pipe' });
     logger.debug(`Files staged successfully`);
   } catch (error) {
-    logger.error('[GIT] Failed to stage files:', error);
+    logger.error('Git Failed to stage files:', error);
   }
   
   if (includeRaw) {
@@ -50,7 +50,7 @@ export function push(version: string, includeRaw: boolean = false): void {
         execSync(`git add ${rawFiles.join(' ')}`, { stdio: 'pipe' });
         logger.debug(`Raw files staged successfully`);
       } catch (error) {
-        logger.error('[GIT] Failed to stage raw files:', error);
+        logger.error('Git Failed to stage raw files:', error);
       }
     } else {
       logger.advance(`No raw files found`);
@@ -62,7 +62,7 @@ export function push(version: string, includeRaw: boolean = false): void {
     const status = execSync('git status --porcelain').toString().trim();
     
     if (!status) {
-      logger.info('[GIT] No changes to commit');
+      logger.info('No changes to commit');
       logger.advance(`Git status clean, nothing to commit`);
       return;
     }
@@ -78,9 +78,9 @@ export function push(version: string, includeRaw: boolean = false): void {
     const pushOutput = execSync('git push', { stdio: 'pipe' }).toString();
     logger.advance(`Push output: ${pushOutput}`);
     
-    logger.info('[GIT] Pushed successfully');
+    logger.info('Git Pushed successfully');
   } catch (error) {
-    logger.error('[GIT] Git operation failed:', error);
+    logger.error('Git operation failed:', error);
     logger.advance(`Git error details:`, error);
   }
 }

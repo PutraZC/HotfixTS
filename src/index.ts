@@ -8,7 +8,7 @@ import logger from './utils/logger';
 
 async function main() {
   createDefaultConfig();
-  logger.info('[START] Hotfix watcher started');
+  logger.info('Hotfix watcher started');
   
   const config = loadConfig();
   logger.advance(`Config loaded:`, {
@@ -43,17 +43,17 @@ async function main() {
           logger.advance(`Pushing to git - version: ${version}, includeRaw: ${includeRaw}`);
           gitPush(version, includeRaw);
         } else {
-          logger.info('[INFO] Files updated (git disabled)');
+          logger.info('Files updated (git disabled)');
         }
       } else {
-        logger.info('[INFO] No changes detected');
+        logger.info('No changes detected');
       }
 
-      logger.info(`[WAIT] Sleeping for ${checkInterval} seconds...`);
+      logger.info(`Sleeping for ${checkInterval} seconds...`);
       await new Promise(resolve => setTimeout(resolve, checkInterval * 1000));
 
     } catch (error) {
-      logger.error('[ERROR] Main loop:', error instanceof Error ? error.message : error);
+      logger.error('Main loop:', error instanceof Error ? error.message : error);
       logger.advance(`Main loop full error:`, error);
       await new Promise(resolve => setTimeout(resolve, 30000));
     }
@@ -61,7 +61,7 @@ async function main() {
 }
 
 process.on('SIGINT', () => {
-  logger.info('[STOP] Shutting down...');
+  logger.info('Shutting down...');
   process.exit(0);
 });
 
