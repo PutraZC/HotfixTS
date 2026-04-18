@@ -18,7 +18,7 @@ npm install
 5. Place your `.proto` files in the /proto folder 
 6. Compile proto:
 - Windows: Run `proto.bat`
-- Linux/Mac: `chmod +x compile-proto.sh && ./proto.sh`
+- Linux/Mac: `chmod +x proto.sh && ./proto.sh`
 7. Update `version` and `dispatchSeed` to latest version
 8. Run with `npm run dev` or `npm start`
 9. or with **pm2**:

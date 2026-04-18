@@ -11,21 +11,30 @@ export async function reloadProtoIfNeeded(): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
   
   if (now - lastProtoReload >= protoReloadInterval) {
-    const prodProtoPath = config.Path.ProdProto.replace('.ts', '.js');
-    const betaProtoPath = config.Path.BetaProto.replace('.ts', '.js');
+    if (config.HSRPROD.enable) {
+      const prodProtoPath = config.Path.ProdProto.replace('.ts', '.js');
+      const prodModule = await import(`../../${prodProtoPath}`);
+      ProdGateserver = prodModule.Gateserver;
+    }
     
-    const prodModule = await import(`../../${prodProtoPath}`);
-    const betaModule = await import(`../../${betaProtoPath}`);
-    ProdGateserver = prodModule.Gateserver;
-    BetaGateserver = betaModule.Gateserver;
+    if (config.HSRBETA.enable) {
+      const betaProtoPath = config.Path.BetaProto.replace('.ts', '.js');
+      const betaModule = await import(`../../${betaProtoPath}`);
+      BetaGateserver = betaModule.Gateserver;
+    }
+    
     lastProtoReload = now;
     console.log('[PROTO] Protos reloaded');
   }
 }
 
 export async function fetchDispatch(url: string): Promise<any> {
-  const response = await axios.get(url, { timeout: 10000, responseType: 'arraybuffer' });
-  const decoded = Buffer.from(response.data);
+  const response = await axios.get(url, { 
+    timeout: 10000
+  });
+  
+  const base64String = response.data;
+  const decoded = Buffer.from(base64String, 'base64');
   
   if (!ProdGateserver) {
     const config = loadConfig();
@@ -34,12 +43,16 @@ export async function fetchDispatch(url: string): Promise<any> {
     ProdGateserver = module.Gateserver;
   }
   
-  return ProdGateserver.decode(decoded);
+  return ProdGateserver.decode(new Uint8Array(decoded));
 }
 
 export async function fetchBeta(url: string): Promise<any> {
-  const response = await axios.get(url, { timeout: 10000, responseType: 'arraybuffer' });
-  const decoded = Buffer.from(response.data);
+  const response = await axios.get(url, { 
+    timeout: 10000
+  });
+  
+  const base64String = response.data;
+  const decoded = Buffer.from(base64String, 'base64');
   
   if (!BetaGateserver) {
     const config = loadConfig();
@@ -48,5 +61,5 @@ export async function fetchBeta(url: string): Promise<any> {
     BetaGateserver = module.Gateserver;
   }
   
-  return BetaGateserver.decode(decoded);
+  return BetaGateserver.decode(new Uint8Array(decoded));
 }
