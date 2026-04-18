@@ -7,6 +7,7 @@ export interface Path {
   ProtoPath: string;
   ProdProto: string;
   BetaProto: string;
+  LogPath: string;
 }
 
 export interface Webhook {
