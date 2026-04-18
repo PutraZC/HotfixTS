@@ -159,20 +159,46 @@ export async function check(): Promise<boolean> {
 
   if (anyChange && config.Webhook.enable && config.Webhook.notify.discord) {
     const versions = loadVersions();
-    let description = `**Version:** ${version}\n**Changes:**\n${changes.map(c => `• ${c}`).join('\n')}`;
+    let description = `**Version:** ${version}\n**Changes detected:**\n`;
     
-    for (const change of changes) {
-      const key = change.replace(` ${version}`, '').replace(/\s/g, '') + version;
-      const data = versions[key] || versions[change.replace(/\s/g, '')];
-      
-      if (data) {
-        description += `\n\n**${change}:**\n`;
-        description += `• AssetBundle: \`${data.asset_bundle_url}\`\n`;
-        description += `• ExResource: \`${data.ex_resource_url}\`\n`;
-        description += `• Lua: \`${data.lua_url}\` (v${data.lua_version})\n`;
-        description += `• Ifix: \`${data.ifix_url}\` (v${data.ifix_version})\n`;
-        description += `• PreDownload: \`${data.pre_download}\``;
-      }
+    const osKey = `OSBETAWin${version}`;
+    const osData = versions[osKey];
+    if (osData && changes.includes(`OS Beta Win ${version}`)) {
+      description += `\n**🌐 OS Beta Win:**\n`;
+      description += `• AssetBundle: \`${osData.asset_bundle_url || 'N/A'}\`\n`;
+      description += `• ExResource: \`${osData.ex_resource_url || 'N/A'}\`\n`;
+      description += `• Lua: \`${osData.lua_url || 'N/A'}\` (v${osData.lua_version || 'N/A'})\n`;
+      description += `• Ifix: \`${osData.ifix_url || 'N/A'}\` (v${osData.ifix_version || 'N/A'})\n`;
+      description += `• ExAssetBundle: \`${osData.ex_asset_bundle_url || 'N/A'}\`\n`;
+      description += `• PreDownload: \`${osData.pre_download || 'N/A'}\``;
+    }
+    
+    const cnWinKey = `CNBETAWin${version}`;
+    const cnWinData = versions[cnWinKey];
+    if (cnWinData && changes.includes(`CN Beta Win ${version}`)) {
+      description += `\n\n**🇨🇳 CN Beta Win:**\n`;
+      description += `• AssetBundle: \`${cnWinData.asset_bundle_url || 'N/A'}\`\n`;
+      description += `• ExResource: \`${cnWinData.ex_resource_url || 'N/A'}\`\n`;
+      description += `• Lua: \`${cnWinData.lua_url || 'N/A'}\` (v${cnWinData.lua_version || 'N/A'})\n`;
+      description += `• Ifix: \`${cnWinData.ifix_url || 'N/A'}\` (v${cnWinData.ifix_version || 'N/A'})\n`;
+      description += `• ExAssetBundle: \`${cnWinData.ex_asset_bundle_url || 'N/A'}\`\n`;
+      description += `• PreDownload: \`${cnWinData.pre_download || 'N/A'}\``;
+    }
+    
+    const cnAndroidKey = `CNBETAAndroid${version}`;
+    const cnAndroidData = versions[cnAndroidKey];
+    if (cnAndroidData && changes.includes(`CN Beta Android ${version}`)) {
+      description += `\n\n**📱 CN Beta Android:**\n`;
+      description += `• AssetBundle: \`${cnAndroidData.asset_bundle_url || 'N/A'}\`\n`;
+      description += `• ExResource: \`${cnAndroidData.ex_resource_url || 'N/A'}\`\n`;
+      description += `• Lua: \`${cnAndroidData.lua_url || 'N/A'}\` (v${cnAndroidData.lua_version || 'N/A'})\n`;
+      description += `• Ifix: \`${cnAndroidData.ifix_url || 'N/A'}\` (v${cnAndroidData.ifix_version || 'N/A'})\n`;
+      description += `• ExAssetBundle: \`${cnAndroidData.ex_asset_bundle_url || 'N/A'}\`\n`;
+      description += `• PreDownload: \`${cnAndroidData.pre_download || 'N/A'}\``;
+    }
+    
+    if (description.length > 4096) {
+      description = description.substring(0, 4000) + '\n\n...(truncated)';
     }
     
     await sendNotify('🅱️ BETA Update Detected', description, 16776960);
