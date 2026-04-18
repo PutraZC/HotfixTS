@@ -13,6 +13,7 @@
     "Webhook": {
         "enable": false,
         "SendLogs": false,
+        "Name": "Hotfix",
         "notify": {
             "discord": ""
         },

@@ -2,6 +2,34 @@ import axios from 'axios';
 import logger from '../utils/logger';
 import { loadConfig } from '../config/index';
 
+const logQueue: Array<{ level: string; message: string }> = [];
+let isProcessingQueue = false;
+const QUEUE_DELAY = 2000;
+
+async function processLogQueue() {
+  if (isProcessingQueue || logQueue.length === 0) return;
+  
+  isProcessingQueue = true;
+  const config = loadConfig();
+  
+  while (logQueue.length > 0) {
+    const batch = logQueue.splice(0, 5);
+    const content = batch.map(l => `[${l.level}] ${l.message}`).join('\n');
+    
+    try {
+      await axios.post(config.Webhook.logger.discord, {
+        content: content.substring(0, 2000),
+        username: config.Webhook.Name || undefined
+      });
+      await new Promise(resolve => setTimeout(resolve, QUEUE_DELAY));
+    } catch (error) {
+      logger.error('Failed to send webhook log batch:', error);
+    }
+  }
+  
+  isProcessingQueue = false;
+}
+
 export async function sendNotify(title: string, description: string, color: number = 5814783): Promise<void> {
   const config = loadConfig();
   
@@ -12,7 +40,7 @@ export async function sendNotify(title: string, description: string, color: numb
   
   const embed = {
     title,
-    description,
+    description: description.substring(0, 4096),
     color,
     timestamp: new Date().toISOString(),
     footer: {
@@ -22,6 +50,7 @@ export async function sendNotify(title: string, description: string, color: numb
   
   try {
     await axios.post(config.Webhook.notify.discord, {
+      username: config.Webhook.Name || undefined,
       embeds: [embed]
     });
     logger.debug('Webhook notify sent successfully');
@@ -37,29 +66,7 @@ export async function sendLog(level: string, message: string): Promise<void> {
     return;
   }
   
-  const colors: Record<string, number> = {
-    INFO: 3447003,
-    WARN: 16776960,
-    ERROR: 15158332,
-    DEBUG: 10197915,
-    ADVANCE: 12370112
-  };
+  logQueue.push({ level, message });
   
-  const embed = {
-    title: `[${level}] Log Message`,
-    description: `\`\`\`\n${message}\n\`\`\``,
-    color: colors[level] || 8421504,
-    timestamp: new Date().toISOString(),
-    footer: {
-      text: 'Hotfix Watcher Logger'
-    }
-  };
-  
-  try {
-    await axios.post(config.Webhook.logger.discord, {
-      embeds: [embed]
-    });
-  } catch (error) {
-    logger.error('Failed to send webhook log:', error);
-  }
+  processLogQueue();
 }

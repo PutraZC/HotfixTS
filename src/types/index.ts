@@ -22,6 +22,7 @@ export interface WebhookLogger {
 export interface Webhook {
   enable: boolean;
   SendLogs: boolean;
+  Name: string;
   notify: WebhookNotify;
   logger: WebhookLogger;
 }

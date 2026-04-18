@@ -22,6 +22,7 @@ export function createDefaultConfig(): void {
     Webhook: {
       enable: false,
       SendLogs: false,
+      Name: "",
       notify: {
         discord: ""
       },
