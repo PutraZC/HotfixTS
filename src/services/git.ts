@@ -1,4 +1,6 @@
 import { execSync } from 'child_process';
+import { readdirSync } from 'fs';
+import { resolve } from 'path';
 
 export function push(version: string, includeRaw: boolean = false): void {
   const username = process.env.GIT_USERNAME;
@@ -16,11 +18,14 @@ export function push(version: string, includeRaw: boolean = false): void {
     }
   }
   
-  const files = ['hotfix.json', 'versions.json'];
-  execSync(`git add ${files.join(' ')}`, { stdio: 'inherit' });
+  execSync('git add hotfix.json versions.json', { stdio: 'inherit' });
   
   if (includeRaw) {
-    execSync('git add raw.json', { stdio: 'inherit' });
+    const files = readdirSync(process.cwd());
+    const rawFiles = files.filter(f => f.endsWith('_raw.json'));
+    if (rawFiles.length > 0) {
+      execSync(`git add ${rawFiles.join(' ')}`, { stdio: 'inherit' });
+    }
   }
   
   try {

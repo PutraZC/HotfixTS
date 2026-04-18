@@ -11,9 +11,11 @@ export async function reloadProtoIfNeeded(): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
   
   if (now - lastProtoReload >= protoReloadInterval) {
-    const protoPath = config.Path.ProtoPath;
-    const prodModule = await import(`../../${protoPath}/dispatch.js`);
-    const betaModule = await import(`../../${protoPath}/gateserver.js`);
+    const prodProtoPath = config.Path.ProdProto.replace('.ts', '.js');
+    const betaProtoPath = config.Path.BetaProto.replace('.ts', '.js');
+    
+    const prodModule = await import(`../../${prodProtoPath}`);
+    const betaModule = await import(`../../${betaProtoPath}`);
     ProdGateserver = prodModule.Gateserver;
     BetaGateserver = betaModule.Gateserver;
     lastProtoReload = now;
@@ -27,8 +29,8 @@ export async function fetchDispatch(url: string): Promise<any> {
   
   if (!ProdGateserver) {
     const config = loadConfig();
-    const protoPath = config.Path.ProtoPath;
-    const module = await import(`../../${protoPath}/dispatch.js`);
+    const prodProtoPath = config.Path.ProdProto.replace('.ts', '.js');
+    const module = await import(`../../${prodProtoPath}`);
     ProdGateserver = module.Gateserver;
   }
   
@@ -41,8 +43,8 @@ export async function fetchBeta(url: string): Promise<any> {
   
   if (!BetaGateserver) {
     const config = loadConfig();
-    const protoPath = config.Path.ProtoPath;
-    const module = await import(`../../${protoPath}/gateserver.js`);
+    const betaProtoPath = config.Path.BetaProto.replace('.ts', '.js');
+    const module = await import(`../../${betaProtoPath}`);
     BetaGateserver = module.Gateserver;
   }
   

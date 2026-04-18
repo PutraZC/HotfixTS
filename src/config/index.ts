@@ -6,7 +6,6 @@ import { createDefaultConfig } from './config';
 const CONFIG_FILE = resolve(process.cwd(), 'config.json');
 const HOTFIX_FILE = resolve(process.cwd(), 'hotfix.json');
 const VERSIONS_FILE = resolve(process.cwd(), 'versions.json');
-const RAW_FILE = resolve(process.cwd(), 'raw.json');
 
 export function loadConfig(): Config {
   createDefaultConfig();
@@ -38,9 +37,14 @@ export function saveVersions(data: Record<string, any>): void {
   writeFileSync(VERSIONS_FILE, JSON.stringify(data, null, 2), 'utf-8');
 }
 
-export function loadRaw(): Record<string, any> | null {
-  if (!existsSync(RAW_FILE)) return null;
-  const content = readFileSync(RAW_FILE, 'utf-8').trim();
+export function getRawFileName(version: string): string {
+  return resolve(process.cwd(), `${version}_raw.json`);
+}
+
+export function loadRaw(version: string): Record<string, any> | null {
+  const rawFile = getRawFileName(version);
+  if (!existsSync(rawFile)) return null;
+  const content = readFileSync(rawFile, 'utf-8').trim();
   if (!content) return null;
   try {
     return JSON.parse(content);
@@ -49,6 +53,7 @@ export function loadRaw(): Record<string, any> | null {
   }
 }
 
-export function saveRaw(data: Record<string, any>): void {
-  writeFileSync(RAW_FILE, JSON.stringify(data, null, 2), 'utf-8');
+export function saveRaw(version: string, data: Record<string, any>): void {
+  const rawFile = getRawFileName(version);
+  writeFileSync(rawFile, JSON.stringify(data, null, 2), 'utf-8');
 }

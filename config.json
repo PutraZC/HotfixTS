@@ -4,9 +4,15 @@
         "ProtoReload": 1800
     },
     "Path": {
-        "ProtoPath": "proto"
+        "ProtoPath": "proto",
+        "ProdProto": "proto/dispatch.ts",
+        "BetaProto": "proto/Gateserver.ts"
+    },
+    "Webhook": {
+        "Discord": false
     },
     "HSRPROD": {
+        "enable": true,
         "version": "4.1.0",
         "dispatchSeed": "9ebfea7e3b",
         "OSUrl": "prod-official-asia-dp01.starrails.com",
@@ -14,11 +20,12 @@
         "GenerateRaw": false
     },
     "HSRBETA": {
+        "enable": false,
         "version": "4.1.55",
         "dispatchSeed": "0bafac61ac",
         "OSUrl": "beta-release01-asia.starrails.com",
         "CNUrl": "beta-release01-cn.bhsr.com",
-        "GenerateRaw": false
+        "GenerateRaw": true
     },
     "Git": {
         "enable": false

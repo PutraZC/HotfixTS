@@ -5,9 +5,16 @@ export interface Settings {
 
 export interface Path {
   ProtoPath: string;
+  ProdProto: string;
+  BetaProto: string;
+}
+
+export interface Webhook {
+  Discord: boolean;
 }
 
 export interface HSRPROD {
+  enable: boolean;
   version: string;
   dispatchSeed: string;
   OSUrl?: string;
@@ -16,6 +23,7 @@ export interface HSRPROD {
 }
 
 export interface HSRBETA {
+  enable: boolean;
   version: string;
   dispatchSeed: string;
   OSUrl?: string;
@@ -30,6 +38,7 @@ export interface Git {
 export interface Config {
   Settings: Settings;
   Path: Path;
+  Webhook: Webhook;
   HSRPROD: HSRPROD;
   HSRBETA: HSRBETA;
   Git: Git;

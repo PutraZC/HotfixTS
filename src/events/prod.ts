@@ -7,9 +7,9 @@ import { extract } from './raw';
 
 export async function check(): Promise<boolean> {
   const config = loadConfig();
-  const { version, dispatchSeed, GenerateRaw } = config.HSRPROD;
+  const { enable, version, dispatchSeed, GenerateRaw } = config.HSRPROD;
   
-  if (!version || !dispatchSeed) return false;
+  if (!enable || !version || !dispatchSeed) return false;
 
   let anyChange = false;
 
@@ -39,7 +39,7 @@ export async function check(): Promise<boolean> {
         }
 
         if (GenerateRaw) {
-          const rawChanged = await extract(gs);
+          const rawChanged = await extract(gs, `prod_os_${version}`);
           anyChange = anyChange || rawChanged;
         }
       } else {
@@ -76,7 +76,7 @@ export async function check(): Promise<boolean> {
         }
 
         if (GenerateRaw) {
-          const rawChanged = await extract(gs);
+          const rawChanged = await extract(gs, `prod_cn_${version}`);
           anyChange = anyChange || rawChanged;
         }
       } else {

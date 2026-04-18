@@ -7,9 +7,9 @@ import { extract } from './raw';
 
 export async function check(): Promise<boolean> {
   const config = loadConfig();
-  const { version, dispatchSeed, GenerateRaw } = config.HSRBETA;
+  const { enable, version, dispatchSeed, GenerateRaw } = config.HSRBETA;
   
-  if (!version || !dispatchSeed) return false;
+  if (!enable || !version || !dispatchSeed) return false;
 
   let anyChange = false;
 
@@ -42,7 +42,7 @@ export async function check(): Promise<boolean> {
         }
 
         if (GenerateRaw) {
-          const rawChanged = await extract(gs);
+          const rawChanged = await extract(gs, `beta_os_win_${version}`);
           anyChange = anyChange || rawChanged;
         }
       } else {
@@ -82,7 +82,7 @@ export async function check(): Promise<boolean> {
         }
 
         if (GenerateRaw) {
-          const rawChanged = await extract(gs);
+          const rawChanged = await extract(gs, `beta_cn_win_${version}`);
           anyChange = anyChange || rawChanged;
         }
       } else {
@@ -122,7 +122,7 @@ export async function check(): Promise<boolean> {
         }
 
         if (GenerateRaw) {
-          const rawChanged = await extract(gs);
+          const rawChanged = await extract(gs, `beta_cn_android_${version}`);
           anyChange = anyChange || rawChanged;
         }
       } else {

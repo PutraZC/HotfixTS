@@ -13,9 +13,15 @@ export function createDefaultConfig(): void {
       ProtoReload: 1800
     },
     Path: {
-      ProtoPath: "proto"
+      ProtoPath: "proto",
+      ProdProto: "proto/dispatch.ts",
+      BetaProto: "proto/Gateserver.ts"
+    },
+    Webhook: {
+      Discord: false
     },
     HSRPROD: {
+      enable: true,
       version: "",
       dispatchSeed: "",
       OSUrl: "",
@@ -23,6 +29,7 @@ export function createDefaultConfig(): void {
       GenerateRaw: false
     },
     HSRBETA: {
+      enable: false,
       version: "",
       dispatchSeed: "",
       OSUrl: "",

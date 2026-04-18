@@ -1,6 +1,6 @@
 import { loadRaw, saveRaw } from '../config/index';
 
-export async function extract(gs: any): Promise<boolean> {
+export async function extract(gs: any, version: string): Promise<boolean> {
   try {
     const entries = Object.entries(gs)
       .filter(([_, value]) => typeof value !== 'function')
@@ -11,21 +11,21 @@ export async function extract(gs: any): Promise<boolean> {
       rawData[key] = value;
     }
 
-    const oldRaw = loadRaw();
+    const oldRaw = loadRaw(version);
     
     if (!oldRaw) {
-      saveRaw(rawData);
-      console.log('[CREATE] raw.json');
+      saveRaw(version, rawData);
+      console.log(`[CREATE] ${version}_raw.json`);
       return true;
     }
 
     if (JSON.stringify(oldRaw) !== JSON.stringify(rawData)) {
-      saveRaw(rawData);
-      console.log('[UPDATE] raw.json');
+      saveRaw(version, rawData);
+      console.log(`[UPDATE] ${version}_raw.json`);
       return true;
     }
 
-    console.log('[SKIP] raw unchanged');
+    console.log(`[SKIP] ${version}_raw.json unchanged`);
     return false;
   } catch (error) {
     console.error('[RAW ERROR]', error);
