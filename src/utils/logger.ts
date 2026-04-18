@@ -3,19 +3,16 @@ import path from 'path';
 import chalk from 'chalk';
 import logSymbols from 'log-symbols';
 
-let cachedConfig: any = null;
-
 function getConfig() {
-  if (!cachedConfig) {
-    try {
-      const { loadConfig } = require('../config/index');
-      cachedConfig = loadConfig();
-    } catch {
-      return null;
-    }
+  try {
+    const configPath = path.join(process.cwd(), 'config.json');
+    const content = fs.readFileSync(configPath, 'utf-8');
+    return JSON.parse(content);
+  } catch {
+    return null;
   }
-  return cachedConfig;
 }
+
 
 function getLogDir(): string {
   try {
@@ -71,12 +68,12 @@ function writeLog(level: string, ...args: any[]) {
                        level === 'ADVANCE' ? chalk.magenta(`[${level}]`) :
                        chalk.green(`[${level}]`);
   
-  const timePrefix = logOpt.ShowTimeInLog ? chalk.gray(`[${new Date().toLocaleTimeString()}] `) : '';
-  
   if (level === 'DEBUG' && !logOpt.DebugLog && !logOpt.AdvanceDetailLog) return;
   if (level === 'ADVANCE' && !logOpt.AdvanceDetailLog) return;
   
-  console.log(timePrefix + symbol, coloredLevel, ...args);
+  const timeStr = logOpt.ShowTimeInLog ? chalk.gray(`[${new Date().toLocaleTimeString()}] `) : '';
+  
+  console.log(timeStr + symbol, coloredLevel, ...args);
   
   if (logOpt.AdvanceDetailLog && (level === 'DEBUG' || level === 'ADVANCE')) {
     const stack = new Error().stack?.split('\n')[3]?.trim() || '';
