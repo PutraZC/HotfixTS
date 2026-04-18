@@ -39,14 +39,17 @@ function writeLog(level: string, ...args: any[]) {
     ShowTimeInLog: false,
     SaveLogFile: false
   };
-  
+
+  if (level === 'DEBUG' && !logOpt.DebugLog && !logOpt.AdvanceDetailLog) return;
+  if (level === 'ADVANCE' && !logOpt.AdvanceDetailLog) return;
+
   const timestamp = new Date().toISOString();
   const message = args.map(arg => 
     typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
   ).join(' ');
   
   const logLine = `[${timestamp}] [${level}] ${message}\n`;
-  
+
   if (logOpt.SaveLogFile) {
     try {
       const logFile = getLogFile();
@@ -55,7 +58,7 @@ function writeLog(level: string, ...args: any[]) {
       console.error('Failed to write log file:', error);
     }
   }
-  
+
   const symbol = level === 'ERROR' ? logSymbols.error : 
                  level === 'WARN' ? logSymbols.warning : 
                  level === 'DEBUG' ? logSymbols.info : 
@@ -68,11 +71,7 @@ function writeLog(level: string, ...args: any[]) {
                        level === 'ADVANCE' ? chalk.magenta(`[${level}]`) :
                        chalk.green(`[${level}]`);
   
-  if (level === 'DEBUG' && !logOpt.DebugLog && !logOpt.AdvanceDetailLog) return;
-  if (level === 'ADVANCE' && !logOpt.AdvanceDetailLog) return;
-  
   const timeStr = logOpt.ShowTimeInLog ? chalk.gray(`[${new Date().toLocaleTimeString()}] `) : '';
-  
   console.log(timeStr + symbol, coloredLevel, ...args);
   
   if (logOpt.AdvanceDetailLog && (level === 'DEBUG' || level === 'ADVANCE')) {
