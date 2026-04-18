@@ -2,12 +2,25 @@ import fs from 'fs';
 import path from 'path';
 import chalk from 'chalk';
 import logSymbols from 'log-symbols';
-import { loadConfig } from '../config/index';
+
+let cachedConfig: any = null;
+
+function getConfig() {
+  if (!cachedConfig) {
+    try {
+      const { loadConfig } = require('../config/index');
+      cachedConfig = loadConfig();
+    } catch {
+      return null;
+    }
+  }
+  return cachedConfig;
+}
 
 function getLogDir(): string {
   try {
-    const config = loadConfig();
-    return path.join(process.cwd(), config.Path?.LogPath || 'logs');
+    const config = getConfig();
+    return path.join(process.cwd(), config?.Path?.LogPath || 'logs');
   } catch {
     return path.join(process.cwd(), 'logs');
   }
@@ -22,8 +35,13 @@ function getLogFile(): string {
 }
 
 function writeLog(level: string, ...args: any[]) {
-  const config = loadConfig();
-  const logOpt = config.LogOption;
+  const config = getConfig();
+  const logOpt = config?.LogOption || {
+    AdvanceDetailLog: false,
+    DebugLog: false,
+    ShowTimeInLog: false,
+    SaveLogFile: false
+  };
   
   const timestamp = new Date().toISOString();
   const message = args.map(arg => 
