@@ -1,3 +1,4 @@
+// src/events/beta.ts
 import { loadConfig, loadVersions, saveVersions } from '../config/index';
 import { fetchBeta } from '../services/dispatch';
 import { buildUrl } from '../utils/url';
@@ -5,6 +6,7 @@ import { isValidDispatch } from '../utils/validator';
 import { BetaData } from '../types';
 import { extract } from './raw';
 import logger from '../utils/logger';
+import { sendNotify } from '../services/webhook';
 
 async function processBetaRegion(
   host: string,
@@ -29,7 +31,7 @@ async function processBetaRegion(
   logger.advance(`${versionParam} validation result: ${isValid}`);
   
   if (!isValid) {
-    logger.warn(`${versionParam} invalid dispatch`);
+    logger.warn(`Skip ${versionParam} invalid dispatch`);
     logger.advance(`${versionParam} invalid reason: URLs present? ${!!gs.assetBundleUrl}, No version mismatch? ${!String(gs.assetBundleUrl || '').toLowerCase().includes('client version not match')}`);
     return false;
   }
@@ -101,6 +103,7 @@ export async function check(): Promise<boolean> {
   }
 
   let anyChange = false;
+  const changes: string[] = [];
 
   if (config.HSRBETA.OSUrl) {
     try {
@@ -112,6 +115,7 @@ export async function check(): Promise<boolean> {
         GenerateRaw,
         `beta_os_win_${version}`
       );
+      if (changed) changes.push(`OS Beta Win ${version}`);
       anyChange = anyChange || changed;
     } catch (error) {
       logger.error('OS BETA error:', error instanceof Error ? error.message : error);
@@ -129,6 +133,7 @@ export async function check(): Promise<boolean> {
         GenerateRaw,
         `beta_cn_win_${version}`
       );
+      if (changed) changes.push(`CN Beta Win ${version}`);
       anyChange = anyChange || changed;
     } catch (error) {
       logger.error('CN BETA Win error:', error instanceof Error ? error.message : error);
@@ -144,11 +149,33 @@ export async function check(): Promise<boolean> {
         GenerateRaw,
         `beta_cn_android_${version}`
       );
+      if (changed) changes.push(`CN Beta Android ${version}`);
       anyChange = anyChange || changed;
     } catch (error) {
       logger.error('CN BETA Android error:', error instanceof Error ? error.message : error);
       logger.advance(`CN BETA Android full error:`, error);
     }
+  }
+
+  if (anyChange && config.Webhook.enable && config.Webhook.notify.discord) {
+    const versions = loadVersions();
+    let description = `**Version:** ${version}\n**Changes:**\n${changes.map(c => `• ${c}`).join('\n')}`;
+    
+    for (const change of changes) {
+      const key = change.replace(` ${version}`, '').replace(/\s/g, '') + version;
+      const data = versions[key] || versions[change.replace(/\s/g, '')];
+      
+      if (data) {
+        description += `\n\n**${change}:**\n`;
+        description += `• AssetBundle: \`${data.asset_bundle_url}\`\n`;
+        description += `• ExResource: \`${data.ex_resource_url}\`\n`;
+        description += `• Lua: \`${data.lua_url}\` (v${data.lua_version})\n`;
+        description += `• Ifix: \`${data.ifix_url}\` (v${data.ifix_version})\n`;
+        description += `• PreDownload: \`${data.pre_download}\``;
+      }
+    }
+    
+    await sendNotify('🅱️ BETA Update Detected', description, 16776960);
   }
 
   logger.advance(`BETA check completed - changes: ${anyChange}`);

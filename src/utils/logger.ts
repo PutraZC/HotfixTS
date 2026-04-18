@@ -13,7 +13,6 @@ function getConfig() {
   }
 }
 
-
 function getLogDir(): string {
   try {
     const config = getConfig();
@@ -31,7 +30,7 @@ function getLogFile(): string {
   return path.join(logDir, `watcher-${new Date().toISOString().split('T')[0]}.log`);
 }
 
-function writeLog(level: string, ...args: any[]) {
+async function writeLog(level: string, ...args: any[]) {
   const config = getConfig();
   const logOpt = config?.LogOption || {
     AdvanceDetailLog: false,
@@ -39,17 +38,17 @@ function writeLog(level: string, ...args: any[]) {
     ShowTimeInLog: false,
     SaveLogFile: false
   };
-
+  
   if (level === 'DEBUG' && !logOpt.DebugLog && !logOpt.AdvanceDetailLog) return;
   if (level === 'ADVANCE' && !logOpt.AdvanceDetailLog) return;
-
+  
   const timestamp = new Date().toISOString();
   const message = args.map(arg => 
     typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
   ).join(' ');
   
   const logLine = `[${timestamp}] [${level}] ${message}\n`;
-
+  
   if (logOpt.SaveLogFile) {
     try {
       const logFile = getLogFile();
@@ -58,7 +57,7 @@ function writeLog(level: string, ...args: any[]) {
       console.error('Failed to write log file:', error);
     }
   }
-
+  
   const symbol = level === 'ERROR' ? logSymbols.error : 
                  level === 'WARN' ? logSymbols.warning : 
                  level === 'DEBUG' ? logSymbols.info : 
@@ -77,6 +76,11 @@ function writeLog(level: string, ...args: any[]) {
   if (logOpt.AdvanceDetailLog && (level === 'DEBUG' || level === 'ADVANCE')) {
     const stack = new Error().stack?.split('\n')[3]?.trim() || '';
     console.log(chalk.gray(`  at ${stack}`));
+  }
+  
+  if (config?.Webhook?.enable && config?.Webhook?.SendLogs && config?.Webhook?.logger?.discord) {
+    const { sendLog } = await import('../services/webhook');
+    sendLog(level, message);
   }
 }
 

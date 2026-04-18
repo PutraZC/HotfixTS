@@ -11,8 +11,19 @@ export interface Path {
   OutputPath: string;
 }
 
+export interface WebhookNotify {
+  discord: string;
+}
+
+export interface WebhookLogger {
+  discord: string;
+}
+
 export interface Webhook {
-  Discord: boolean;
+  enable: boolean;
+  SendLogs: boolean;
+  notify: WebhookNotify;
+  logger: WebhookLogger;
 }
 
 export interface HSRPROD {

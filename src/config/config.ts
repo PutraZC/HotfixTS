@@ -20,7 +20,14 @@ export function createDefaultConfig(): void {
       OutputPath: ""
     },
     Webhook: {
-      Discord: false
+      enable: false,
+      SendLogs: false,
+      notify: {
+        discord: ""
+      },
+      logger: {
+        discord: ""
+      }
     },
     HSRPROD: {
       enable: true,
@@ -50,5 +57,5 @@ export function createDefaultConfig(): void {
   };
   
   writeFileSync(CONFIG_FILE, JSON.stringify(defaultConfig, null, 2), 'utf-8');
-  console.log('Created default config.json');
+  console.log('[CONFIG] Created default config.json');
 }
