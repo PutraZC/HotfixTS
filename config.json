@@ -7,10 +7,18 @@
         "ProtoPath": "proto",
         "ProdProto": "proto/dispatch.ts",
         "BetaProto": "proto/Gateserver.ts",
-        "LogPath": "logs"
+        "LogPath": "logs",
+        "OutputPath": "C:\\Users\\Administrator\\Documents\\HSR-Data"
     },
     "Webhook": {
-        "Discord": false
+        "enable": false,
+        "SendLogs": false,
+        "notify": {
+            "discord": ""
+        },
+        "logger": {
+            "discord": ""
+        }
     },
     "HSRPROD": {
         "enable": true,
