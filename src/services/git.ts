@@ -1,10 +1,24 @@
 import { execSync } from 'child_process';
 import { readdirSync } from 'fs';
+import { join } from 'path';
 import logger from '../utils/logger';
+import { loadConfig } from '../config/index';
+
+function getOutputPath(): string {
+  try {
+    const config = loadConfig();
+    const outputPath = config.Path?.OutputPath;
+    if (outputPath && outputPath.trim() !== '') {
+      return outputPath;
+    }
+  } catch {}
+  return process.cwd();
+}
 
 export function push(version: string, includeRaw: boolean = false): void {
   logger.advance(`Git push started - version: ${version}, includeRaw: ${includeRaw}`);
   
+  const outputPath = getOutputPath();
   const username = process.env.GIT_USERNAME;
   const token = process.env.GIT_TOKEN;
   
@@ -29,11 +43,11 @@ export function push(version: string, includeRaw: boolean = false): void {
     logger.advance(`No git credentials in env vars, using system config`);
   }
   
-  const files = ['hotfix.json', 'versions.json'];
+  const files = ['hotfix.json', 'versions.json'].map(f => join(outputPath, f));
   logger.advance(`Staging files: ${files.join(', ')}`);
   
   try {
-    execSync(`git add ${files.join(' ')}`, { stdio: 'pipe' });
+    execSync(`git add ${files.map(f => `"${f}"`).join(' ')}`, { stdio: 'pipe' });
     logger.debug(`Files staged successfully`);
   } catch (error) {
     logger.error('Git Failed to stage files:', error);
@@ -41,13 +55,13 @@ export function push(version: string, includeRaw: boolean = false): void {
   
   if (includeRaw) {
     logger.advance(`Looking for raw files to stage...`);
-    const allFiles = readdirSync(process.cwd());
-    const rawFiles = allFiles.filter(f => f.endsWith('_raw.json'));
+    const allFiles = readdirSync(outputPath);
+    const rawFiles = allFiles.filter(f => f.endsWith('_raw.json')).map(f => join(outputPath, f));
     
     if (rawFiles.length > 0) {
       logger.advance(`Found ${rawFiles.length} raw files: ${rawFiles.join(', ')}`);
       try {
-        execSync(`git add ${rawFiles.join(' ')}`, { stdio: 'pipe' });
+        execSync(`git add ${rawFiles.map(f => `"${f}"`).join(' ')}`, { stdio: 'pipe' });
         logger.debug(`Raw files staged successfully`);
       } catch (error) {
         logger.error('Git Failed to stage raw files:', error);

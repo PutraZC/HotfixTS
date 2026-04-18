@@ -16,7 +16,8 @@ export function createDefaultConfig(): void {
       ProtoPath: "proto",
       ProdProto: "proto/dispatch.ts",
       BetaProto: "proto/Gateserver.ts",
-      LogPath: "logs"
+      LogPath: "logs",
+      OutputPath: ""
     },
     Webhook: {
       Discord: false

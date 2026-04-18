@@ -1,11 +1,23 @@
-import { readFileSync, writeFileSync, existsSync } from 'fs';
-import { resolve } from 'path';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { resolve, join } from 'path';
 import { Config, HotfixFile } from '../types';
 import { createDefaultConfig } from './config';
 
 const CONFIG_FILE = resolve(process.cwd(), 'config.json');
-const HOTFIX_FILE = resolve(process.cwd(), 'hotfix.json');
-const VERSIONS_FILE = resolve(process.cwd(), 'versions.json');
+
+function getOutputPath(): string {
+  try {
+    const config = loadConfig();
+    const outputPath = config.Path?.OutputPath;
+    if (outputPath && outputPath.trim() !== '') {
+      if (!existsSync(outputPath)) {
+        mkdirSync(outputPath, { recursive: true });
+      }
+      return outputPath;
+    }
+  } catch {}
+  return process.cwd();
+}
 
 export function loadConfig(): Config {
   createDefaultConfig();
@@ -14,31 +26,35 @@ export function loadConfig(): Config {
 }
 
 export function loadHotfix(): HotfixFile {
-  if (existsSync(HOTFIX_FILE)) {
-    const content = readFileSync(HOTFIX_FILE, 'utf-8');
+  const hotfixPath = join(getOutputPath(), 'hotfix.json');
+  if (existsSync(hotfixPath)) {
+    const content = readFileSync(hotfixPath, 'utf-8');
     return JSON.parse(content);
   }
   return { Region: "None", HotfixData: {} };
 }
 
 export function saveHotfix(data: HotfixFile): void {
-  writeFileSync(HOTFIX_FILE, JSON.stringify(data, null, 2), 'utf-8');
+  const hotfixPath = join(getOutputPath(), 'hotfix.json');
+  writeFileSync(hotfixPath, JSON.stringify(data, null, 2), 'utf-8');
 }
 
 export function loadVersions(): Record<string, any> {
-  if (existsSync(VERSIONS_FILE)) {
-    const content = readFileSync(VERSIONS_FILE, 'utf-8');
+  const versionsPath = join(getOutputPath(), 'versions.json');
+  if (existsSync(versionsPath)) {
+    const content = readFileSync(versionsPath, 'utf-8');
     return JSON.parse(content);
   }
   return {};
 }
 
 export function saveVersions(data: Record<string, any>): void {
-  writeFileSync(VERSIONS_FILE, JSON.stringify(data, null, 2), 'utf-8');
+  const versionsPath = join(getOutputPath(), 'versions.json');
+  writeFileSync(versionsPath, JSON.stringify(data, null, 2), 'utf-8');
 }
 
 export function getRawFileName(version: string): string {
-  return resolve(process.cwd(), `${version}_raw.json`);
+  return join(getOutputPath(), `${version}_raw.json`);
 }
 
 export function loadRaw(version: string): Record<string, any> | null {
