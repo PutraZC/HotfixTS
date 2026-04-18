@@ -1,16 +1,19 @@
 import axios from 'axios';
-import { PROTO_RELOAD_INTERVAL } from '../config/index';
+import { loadConfig } from '../config/index';
 
 let lastProtoReload = 0;
 let ProdGateserver: any;
 let BetaGateserver: any;
 
 export async function reloadProtoIfNeeded(): Promise<void> {
+  const config = loadConfig();
+  const protoReloadInterval = config.Settings.ProtoReload;
   const now = Math.floor(Date.now() / 1000);
   
-  if (now - lastProtoReload >= PROTO_RELOAD_INTERVAL) {
-    const prodModule = await import('../../proto/dispatch.js');
-    const betaModule = await import('../../proto/gateserver.js');
+  if (now - lastProtoReload >= protoReloadInterval) {
+    const protoPath = config.Path.ProtoPath;
+    const prodModule = await import(`../../${protoPath}/dispatch.js`);
+    const betaModule = await import(`../../${protoPath}/gateserver.js`);
     ProdGateserver = prodModule.Gateserver;
     BetaGateserver = betaModule.Gateserver;
     lastProtoReload = now;
@@ -23,7 +26,9 @@ export async function fetchDispatch(url: string): Promise<any> {
   const decoded = Buffer.from(response.data);
   
   if (!ProdGateserver) {
-    const module = await import('../../proto/dispatch.js');
+    const config = loadConfig();
+    const protoPath = config.Path.ProtoPath;
+    const module = await import(`../../${protoPath}/dispatch.js`);
     ProdGateserver = module.Gateserver;
   }
   
@@ -35,7 +40,9 @@ export async function fetchBeta(url: string): Promise<any> {
   const decoded = Buffer.from(response.data);
   
   if (!BetaGateserver) {
-    const module = await import('../../proto/gateserver.js');
+    const config = loadConfig();
+    const protoPath = config.Path.ProtoPath;
+    const module = await import(`../../${protoPath}/gateserver.js`);
     BetaGateserver = module.Gateserver;
   }
   

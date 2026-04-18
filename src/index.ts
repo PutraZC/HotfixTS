@@ -11,7 +11,8 @@ async function main() {
   while (true) {
     try {
       const config = loadConfig();
-      const { checkInterval, git, version, BetaVersion, RawBeta = false } = config;
+      const { checkInterval } = config.Settings;
+      const { enable: gitEnable } = config.Git;
 
       let anyChange = false;
 
@@ -22,10 +23,10 @@ async function main() {
       anyChange = anyChange || betaChanged;
 
       if (anyChange) {
-        if (git) {
-          const ver = BetaVersion || version;
-          const includeRaw = RawBeta || false;
-          gitPush(ver, includeRaw);
+        if (gitEnable) {
+          const version = config.HSRBETA.version || config.HSRPROD.version;
+          const includeRaw = config.HSRPROD.GenerateRaw || config.HSRBETA.GenerateRaw;
+          gitPush(version, includeRaw);
         } else {
           console.log('[INFO] Files updated (git disabled)');
         }

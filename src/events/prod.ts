@@ -3,18 +3,19 @@ import { fetchDispatch } from '../services/dispatch';
 import { buildGatewayUrl, stripDomain } from '../utils/url';
 import { isValidDispatch } from '../utils/validator';
 import { Region, HotfixData } from '../types';
+import { extract } from './raw';
 
 export async function check(): Promise<boolean> {
   const config = loadConfig();
-  const { version, dispatchSeed } = config;
+  const { version, dispatchSeed, GenerateRaw } = config.HSRPROD;
   
   if (!version || !dispatchSeed) return false;
 
   let anyChange = false;
 
-  if (config.OSUrl) {
+  if (config.HSRPROD.OSUrl) {
     try {
-      const url = buildGatewayUrl(config.OSUrl, Region.OS, version, dispatchSeed);
+      const url = buildGatewayUrl(config.HSRPROD.OSUrl, Region.OS, version, dispatchSeed);
       const gs = await fetchDispatch(url);
 
       if (isValidDispatch(gs, false)) {
@@ -36,6 +37,11 @@ export async function check(): Promise<boolean> {
         } else {
           console.log(`[SKIP] ${key} unchanged`);
         }
+
+        if (GenerateRaw) {
+          const rawChanged = await extract(gs);
+          anyChange = anyChange || rawChanged;
+        }
       } else {
         console.log('[SKIP] OS invalid');
       }
@@ -44,9 +50,9 @@ export async function check(): Promise<boolean> {
     }
   }
 
-  if (config.CNUrl) {
+  if (config.HSRPROD.CNUrl) {
     try {
-      const url = buildGatewayUrl(config.CNUrl, Region.CN, version, dispatchSeed);
+      const url = buildGatewayUrl(config.HSRPROD.CNUrl, Region.CN, version, dispatchSeed);
       const gs = await fetchDispatch(url);
 
       if (isValidDispatch(gs, false)) {
@@ -67,6 +73,11 @@ export async function check(): Promise<boolean> {
           anyChange = true;
         } else {
           console.log(`[SKIP] ${key} unchanged`);
+        }
+
+        if (GenerateRaw) {
+          const rawChanged = await extract(gs);
+          anyChange = anyChange || rawChanged;
         }
       } else {
         console.log('[SKIP] CN invalid');

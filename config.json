@@ -1,8 +1,26 @@
 {
-    "checkInterval": 300,
-    "git": false,
-    "version": "4.1.0",
-    "dispatchSeed": "9ebfea7e3b",
-    "OSUrl": "prod-official-asia-dp01.starrails.com",
-    "CNUrl": "prod-gf-cn-dp01.bhsr.com"
+    "Settings": {
+        "checkInterval": 300,
+        "ProtoReload": 1800
+    },
+    "Path": {
+        "ProtoPath": "proto"
+    },
+    "HSRPROD": {
+        "version": "4.1.0",
+        "dispatchSeed": "9ebfea7e3b",
+        "OSUrl": "prod-official-asia-dp01.starrails.com",
+        "CNUrl": "prod-gf-cn-dp01.bhsr.com",
+        "GenerateRaw": false
+    },
+    "HSRBETA": {
+        "version": "4.1.55",
+        "dispatchSeed": "0bafac61ac",
+        "OSUrl": "beta-release01-asia.starrails.com",
+        "CNUrl": "beta-release01-cn.bhsr.com",
+        "GenerateRaw": false
+    },
+    "Git": {
+        "enable": false
+    }
 }

@@ -7,8 +7,6 @@ const HOTFIX_FILE = resolve(process.cwd(), 'hotfix.json');
 const VERSIONS_FILE = resolve(process.cwd(), 'versions.json');
 const RAW_FILE = resolve(process.cwd(), 'raw.json');
 
-export const PROTO_RELOAD_INTERVAL = 86400;
-
 export function loadConfig(): Config {
   const content = readFileSync(CONFIG_FILE, 'utf-8');
   return JSON.parse(content);

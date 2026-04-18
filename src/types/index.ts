@@ -1,16 +1,38 @@
-export interface Config {
+export interface Settings {
   checkInterval: number;
-  git: boolean;
+  ProtoReload: number;
+}
+
+export interface Path {
+  ProtoPath: string;
+}
+
+export interface HSRPROD {
   version: string;
   dispatchSeed: string;
   OSUrl?: string;
   CNUrl?: string;
-  BetaVersion?: string;
-  BetaDispatchSeed?: string;
-  OSBetaUrl?: string;
-  CNBetaUrl?: string;
-  CNAndroid?: boolean;
-  RawBeta?: boolean;
+  GenerateRaw: boolean;
+}
+
+export interface HSRBETA {
+  version: string;
+  dispatchSeed: string;
+  OSUrl?: string;
+  CNUrl?: string;
+  GenerateRaw: boolean;
+}
+
+export interface Git {
+  enable: boolean;
+}
+
+export interface Config {
+  Settings: Settings;
+  Path: Path;
+  HSRPROD: HSRPROD;
+  HSRBETA: HSRBETA;
+  Git: Git;
 }
 
 export interface HotfixData {
@@ -35,23 +57,6 @@ export interface BetaData {
 export interface HotfixFile {
   Region: string;
   HotfixData: Record<string, HotfixData>;
-}
-
-export interface GateserverProto {
-  asset_bundle_url: string;
-  ex_asset_bundle_url?: string;
-  ex_resource_url: string;
-  lua_url: string;
-  ifix_url: string;
-  parse(data: Uint8Array): void;
-  [key: string]: any;
-}
-
-export interface BetaGateserverProto extends GateserverProto {
-  base_asset_bundle_version_update_url: string;
-  mdk_res_version: string;
-  ifix_version: string;
-  pre_download: string;
 }
 
 export enum Region {

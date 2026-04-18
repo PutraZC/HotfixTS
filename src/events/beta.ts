@@ -7,19 +7,19 @@ import { extract } from './raw';
 
 export async function check(): Promise<boolean> {
   const config = loadConfig();
-  const { BetaVersion, BetaDispatchSeed, RawBeta = false } = config;
+  const { version, dispatchSeed, GenerateRaw } = config.HSRBETA;
   
-  if (!BetaVersion || !BetaDispatchSeed) return false;
+  if (!version || !dispatchSeed) return false;
 
   let anyChange = false;
 
-  if (config.OSBetaUrl) {
+  if (config.HSRBETA.OSUrl) {
     try {
-      const url = buildUrl(config.OSBetaUrl, `OSBETAWin${BetaVersion}`, BetaDispatchSeed, 3);
+      const url = buildUrl(config.HSRBETA.OSUrl, `OSBETAWin${version}`, dispatchSeed, 3);
       const gs = await fetchBeta(url);
 
       if (isValidDispatch(gs, true)) {
-        const key = `OSBETAWin${BetaVersion}`;
+        const key = `OSBETAWin${version}`;
         const data: BetaData = {
           asset_bundle_url: gs.asset_bundle_url,
           ex_resource_url: gs.ex_resource_url,
@@ -39,6 +39,11 @@ export async function check(): Promise<boolean> {
           anyChange = true;
         } else {
           console.log(`[SKIP] ${key} unchanged`);
+        }
+
+        if (GenerateRaw) {
+          const rawChanged = await extract(gs);
+          anyChange = anyChange || rawChanged;
         }
       } else {
         console.log('[SKIP] OS Beta invalid');
@@ -48,13 +53,13 @@ export async function check(): Promise<boolean> {
     }
   }
 
-  if (config.CNBetaUrl) {
+  if (config.HSRBETA.CNUrl) {
     try {
-      const url = buildUrl(config.CNBetaUrl, `CNBETAWin${BetaVersion}`, BetaDispatchSeed, 1);
+      const url = buildUrl(config.HSRBETA.CNUrl, `CNBETAWin${version}`, dispatchSeed, 1);
       const gs = await fetchBeta(url);
 
       if (isValidDispatch(gs, true)) {
-        const key = `CNBETAWin${BetaVersion}`;
+        const key = `CNBETAWin${version}`;
         const data: BetaData = {
           asset_bundle_url: gs.asset_bundle_url,
           ex_resource_url: gs.ex_resource_url,
@@ -74,6 +79,11 @@ export async function check(): Promise<boolean> {
           anyChange = true;
         } else {
           console.log(`[SKIP] ${key} unchanged`);
+        }
+
+        if (GenerateRaw) {
+          const rawChanged = await extract(gs);
+          anyChange = anyChange || rawChanged;
         }
       } else {
         console.log('[SKIP] CN Beta Win invalid');
@@ -83,13 +93,13 @@ export async function check(): Promise<boolean> {
     }
   }
 
-  if (config.CNAndroid && config.CNBetaUrl) {
+  if (config.HSRBETA.CNUrl) {
     try {
-      const url = buildUrl(config.CNBetaUrl, `CNBETAAndroid${BetaVersion}`, BetaDispatchSeed, 1);
+      const url = buildUrl(config.HSRBETA.CNUrl, `CNBETAAndroid${version}`, dispatchSeed, 1);
       const gs = await fetchBeta(url);
 
       if (isValidDispatch(gs, true)) {
-        const key = `CNBETAAndroid${BetaVersion}`;
+        const key = `CNBETAAndroid${version}`;
         const data: BetaData = {
           asset_bundle_url: gs.asset_bundle_url,
           ex_resource_url: gs.ex_resource_url,
@@ -111,7 +121,7 @@ export async function check(): Promise<boolean> {
           console.log(`[SKIP] ${key} unchanged`);
         }
 
-        if (RawBeta) {
+        if (GenerateRaw) {
           const rawChanged = await extract(gs);
           anyChange = anyChange || rawChanged;
         }
