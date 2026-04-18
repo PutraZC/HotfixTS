@@ -30,5 +30,11 @@
     },
     "Git": {
         "enable": false
+    },
+    "LogOption": {
+        "AdvanceDetailLog": false,
+        "DebugLog": false,
+        "ShowTimeInLog": false,
+        "SaveLogFile": false
     }
 }

@@ -22,6 +22,9 @@ function getLogFile(): string {
 }
 
 function writeLog(level: string, ...args: any[]) {
+  const config = loadConfig();
+  const logOpt = config.LogOption;
+  
   const timestamp = new Date().toISOString();
   const message = args.map(arg => 
     typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
@@ -29,31 +32,46 @@ function writeLog(level: string, ...args: any[]) {
   
   const logLine = `[${timestamp}] [${level}] ${message}\n`;
   
-  try {
-    const logFile = getLogFile();
-    fs.appendFileSync(logFile, logLine, 'utf8');
-  } catch (error) {
-    console.error('Failed to write log file:', error);
+  if (logOpt.SaveLogFile) {
+    try {
+      const logFile = getLogFile();
+      fs.appendFileSync(logFile, logLine, 'utf8');
+    } catch (error) {
+      console.error('Failed to write log file:', error);
+    }
   }
   
   const symbol = level === 'ERROR' ? logSymbols.error : 
                  level === 'WARN' ? logSymbols.warning : 
                  level === 'DEBUG' ? logSymbols.info : 
+                 level === 'ADVANCE' ? '🔬' :
                  logSymbols.success;
                  
   const coloredLevel = level === 'ERROR' ? chalk.red(`[${level}]`) : 
                        level === 'WARN' ? chalk.yellow(`[${level}]`) : 
                        level === 'DEBUG' ? chalk.blue(`[${level}]`) : 
+                       level === 'ADVANCE' ? chalk.magenta(`[${level}]`) :
                        chalk.green(`[${level}]`);
   
-  console.log(symbol, coloredLevel, ...args);
+  const timePrefix = logOpt.ShowTimeInLog ? chalk.gray(`[${new Date().toLocaleTimeString()}] `) : '';
+  
+  if (level === 'DEBUG' && !logOpt.DebugLog && !logOpt.AdvanceDetailLog) return;
+  if (level === 'ADVANCE' && !logOpt.AdvanceDetailLog) return;
+  
+  console.log(timePrefix + symbol, coloredLevel, ...args);
+  
+  if (logOpt.AdvanceDetailLog && (level === 'DEBUG' || level === 'ADVANCE')) {
+    const stack = new Error().stack?.split('\n')[3]?.trim() || '';
+    console.log(chalk.gray(`  at ${stack}`));
+  }
 }
 
 export const logger = {
   info: (...args: any[]) => writeLog('INFO', ...args),
   warn: (...args: any[]) => writeLog('WARN', ...args),
   error: (...args: any[]) => writeLog('ERROR', ...args),
-  debug: (...args: any[]) => writeLog('DEBUG', ...args)
+  debug: (...args: any[]) => writeLog('DEBUG', ...args),
+  advance: (...args: any[]) => writeLog('ADVANCE', ...args)
 };
 
 export default logger;

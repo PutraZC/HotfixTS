@@ -36,6 +36,13 @@ export interface Git {
   enable: boolean;
 }
 
+export interface LogOption {
+  AdvanceDetailLog: boolean;
+  DebugLog: boolean;
+  ShowTimeInLog: boolean;
+  SaveLogFile: boolean;
+}
+
 export interface Config {
   Settings: Settings;
   Path: Path;
@@ -43,6 +50,7 @@ export interface Config {
   HSRPROD: HSRPROD;
   HSRBETA: HSRBETA;
   Git: Git;
+  LogOption: LogOption;
 }
 
 export interface HotfixData {

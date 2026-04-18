@@ -4,88 +4,118 @@ import { buildGatewayUrl, stripDomain } from '../utils/url';
 import { isValidDispatch } from '../utils/validator';
 import { Region, HotfixData } from '../types';
 import { extract } from './raw';
+import logger from '../utils/logger';
+
+async function processProdRegion(
+  region: Region,
+  host: string,
+  version: string,
+  seed: string,
+  generateRaw: boolean
+): Promise<boolean> {
+  const startTime = Date.now();
+  const url = buildGatewayUrl(host, region, version, seed);
+  
+  logger.debug(`Fetching ${region} PROD: ${url}`);
+  logger.advance(`${region} PROD params: host=${host}, region=${region}, version=${version}, seed=${seed}`);
+  
+  const gs = await fetchDispatch(url);
+  logger.advance(`${region} PROD fetch completed in ${Date.now() - startTime}ms`);
+  logger.advance(`${region} PROD raw response fields:`, Object.keys(gs).join(', '));
+  logger.debug(`${region} PROD response:`, gs);
+
+  const isValid = isValidDispatch(gs, false);
+  logger.advance(`${region} PROD validation result: ${isValid}`);
+  
+  if (!isValid) {
+    logger.warn(`[SKIP] ${region} invalid dispatch`);
+    logger.advance(`${region} PROD invalid reason: URLs present? ${!!gs.assetBundleUrl}, No version mismatch? ${!String(gs.assetBundleUrl || '').toLowerCase().includes('client version not match')}`);
+    return false;
+  }
+
+  const key = `${region}${version}`;
+  const data = extractProdData(gs);
+  
+  logger.advance(`${region} PROD field mapping:`, mapFields(gs, data));
+  logger.debug(`${region} PROD parsed data:`, data);
+
+  let changed = false;
+  const hotfix = loadHotfix();
+  const oldData = hotfix.HotfixData[key];
+  logger.advance(`${region} PROD comparing old vs new:`, { old: oldData, new: data });
+  
+  if (JSON.stringify(oldData) !== JSON.stringify(data)) {
+    hotfix.HotfixData[key] = data;
+    saveHotfix(hotfix);
+    logger.info(`[UPDATE] ${key}`);
+    changed = true;
+  } else {
+    logger.info(`[SKIP] ${key} unchanged`);
+  }
+
+  if (generateRaw) {
+    logger.advance(`${region} PROD generating raw data...`);
+    const rawChanged = await extract(gs, `prod_${region.toLowerCase()}_${version}`);
+    logger.advance(`${region} PROD raw generation result: ${rawChanged}`);
+    changed = changed || rawChanged;
+  }
+
+  return changed;
+}
+
+function extractProdData(gs: any): HotfixData {
+  return {
+    AssetBundleUrl: stripDomain(gs.assetBundleUrl || gs.asset_bundle_url),
+    ExAssetBundleUrl: stripDomain(gs.exAssetBundleUrl || gs.ex_asset_bundle_url),
+    ExResourceUrl: stripDomain(gs.exResourceUrl || gs.ex_resource_url),
+    LuaUrl: stripDomain(gs.luaUrl || gs.lua_url),
+    IfixUrl: stripDomain(gs.ifixUrl || gs.ifix_url),
+  };
+}
+
+function mapFields(gs: any, data: HotfixData): Record<string, string> {
+  return {
+    'assetBundleUrl': `${gs.assetBundleUrl || gs.asset_bundle_url} -> ${data.AssetBundleUrl}`,
+    'exAssetBundleUrl': `${gs.exAssetBundleUrl || gs.ex_asset_bundle_url} -> ${data.ExAssetBundleUrl}`,
+    'exResourceUrl': `${gs.exResourceUrl || gs.ex_resource_url} -> ${data.ExResourceUrl}`,
+    'luaUrl': `${gs.luaUrl || gs.lua_url} -> ${data.LuaUrl}`,
+    'ifixUrl': `${gs.ifixUrl || gs.ifix_url} -> ${data.IfixUrl}`
+  };
+}
 
 export async function check(): Promise<boolean> {
   const config = loadConfig();
   const { enable, version, dispatchSeed, GenerateRaw } = config.HSRPROD;
   
-  if (!enable || !version || !dispatchSeed) return false;
+  logger.advance(`PROD check started - enable: ${enable}, version: ${version}, seed: ${dispatchSeed}`);
+  
+  if (!enable || !version || !dispatchSeed) {
+    logger.advance(`PROD skipped - enable: ${enable}, version: ${!!version}, seed: ${!!dispatchSeed}`);
+    return false;
+  }
 
   let anyChange = false;
 
   if (config.HSRPROD.OSUrl) {
     try {
-      const url = buildGatewayUrl(config.HSRPROD.OSUrl, Region.OS, version, dispatchSeed);
-      const gs = await fetchDispatch(url);
-
-      if (isValidDispatch(gs, false)) {
-        const key = `${Region.OS}${version}`;
-        const data: HotfixData = {
-          AssetBundleUrl: stripDomain(gs.asset_bundle_url),
-          ExAssetBundleUrl: stripDomain(gs.ex_asset_bundle_url),
-          ExResourceUrl: stripDomain(gs.ex_resource_url),
-          LuaUrl: stripDomain(gs.lua_url),
-          IfixUrl: stripDomain(gs.ifix_url),
-        };
-
-        const hotfix = loadHotfix();
-        if (JSON.stringify(hotfix.HotfixData[key]) !== JSON.stringify(data)) {
-          hotfix.HotfixData[key] = data;
-          saveHotfix(hotfix);
-          console.log(`[UPDATE] ${key}`);
-          anyChange = true;
-        } else {
-          console.log(`[SKIP] ${key} unchanged`);
-        }
-
-        if (GenerateRaw) {
-          const rawChanged = await extract(gs, `prod_os_${version}`);
-          anyChange = anyChange || rawChanged;
-        }
-      } else {
-        console.log('[SKIP] OS invalid');
-      }
+      const changed = await processProdRegion(Region.OS, config.HSRPROD.OSUrl, version, dispatchSeed, GenerateRaw);
+      anyChange = anyChange || changed;
     } catch (error) {
-      console.error('[ERROR] OS:', error instanceof Error ? error.message : error);
+      logger.error('OS PROD error:', error instanceof Error ? error.message : error);
+      logger.advance(`OS PROD full error:`, error);
     }
   }
 
   if (config.HSRPROD.CNUrl) {
     try {
-      const url = buildGatewayUrl(config.HSRPROD.CNUrl, Region.CN, version, dispatchSeed);
-      const gs = await fetchDispatch(url);
-
-      if (isValidDispatch(gs, false)) {
-        const key = `${Region.CN}${version}`;
-        const data: HotfixData = {
-          AssetBundleUrl: stripDomain(gs.asset_bundle_url),
-          ExAssetBundleUrl: stripDomain(gs.ex_asset_bundle_url),
-          ExResourceUrl: stripDomain(gs.ex_resource_url),
-          LuaUrl: stripDomain(gs.lua_url),
-          IfixUrl: stripDomain(gs.ifix_url),
-        };
-
-        const hotfix = loadHotfix();
-        if (JSON.stringify(hotfix.HotfixData[key]) !== JSON.stringify(data)) {
-          hotfix.HotfixData[key] = data;
-          saveHotfix(hotfix);
-          console.log(`[UPDATE] ${key}`);
-          anyChange = true;
-        } else {
-          console.log(`[SKIP] ${key} unchanged`);
-        }
-
-        if (GenerateRaw) {
-          const rawChanged = await extract(gs, `prod_cn_${version}`);
-          anyChange = anyChange || rawChanged;
-        }
-      } else {
-        console.log('[SKIP] CN invalid');
-      }
+      const changed = await processProdRegion(Region.CN, config.HSRPROD.CNUrl, version, dispatchSeed, GenerateRaw);
+      anyChange = anyChange || changed;
     } catch (error) {
-      console.error('[ERROR] CN:', error instanceof Error ? error.message : error);
+      logger.error('CN PROD error:', error instanceof Error ? error.message : error);
+      logger.advance(`CN PROD full error:`, error);
     }
   }
 
+  logger.advance(`PROD check completed - changes: ${anyChange}`);
   return anyChange;
 }

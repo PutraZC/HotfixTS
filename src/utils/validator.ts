@@ -1,7 +1,19 @@
 export function isValidDispatch(gs: any, isBeta: boolean = false): boolean {
   const urls = isBeta 
-    ? [gs.asset_bundle_url, gs.ex_resource_url, gs.lua_url, gs.ifix_url, gs.base_asset_bundle_version_update_url]
-    : [gs.asset_bundle_url, gs.ex_asset_bundle_url, gs.ex_resource_url, gs.lua_url, gs.ifix_url];
+    ? [
+        gs.assetBundleUrl || gs.asset_bundle_url,
+        gs.exResourceUrl || gs.ex_resource_url,
+        gs.luaUrl || gs.lua_url,
+        gs.ifixUrl || gs.ifix_url,
+        gs.baseAssetBundleVersionUpdateUrl || gs.base_asset_bundle_version_update_url
+      ]
+    : [
+        gs.assetBundleUrl || gs.asset_bundle_url,
+        gs.exAssetBundleUrl || gs.ex_asset_bundle_url,
+        gs.exResourceUrl || gs.ex_resource_url,
+        gs.luaUrl || gs.lua_url,
+        gs.ifixUrl || gs.ifix_url
+      ];
 
   if (!urls.some(url => url && url.length > 0)) {
     return false;

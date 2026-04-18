@@ -39,6 +39,12 @@ export function createDefaultConfig(): void {
     },
     Git: {
       enable: false
+    },
+    LogOption: {
+      AdvanceDetailLog: false,
+      DebugLog: false,
+      ShowTimeInLog: false,
+      SaveLogFile: false
     }
   };
   
