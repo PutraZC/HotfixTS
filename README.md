@@ -24,5 +24,6 @@ npm install
 9. or with **pm2**:
    - `npm install pm2 -g ` 
    - `pm2 install pm2-logrotate`
-   - `pm2 start npm --name "hotfix-ts" -- start`
+   - `pm2 start "npx tsx src/index.ts" --name hotfix-ts`
+   - `pm2 startup && pm2 save`
 10.  Enjoy, Don't forget match with official game version & dispatchSeed.
